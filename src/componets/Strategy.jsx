@@ -188,7 +188,7 @@ const ProcessSection = () => {
             </p>
           </div>
           <h2 className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold tracking-tighter leading-none uppercase mb-2 md:mb-4">
-            The <span className="text-gray-500 italic font-light">Method.</span>
+            The <span className="font-[petit] font-light text-[#FDC700] italic ">Method.</span>
           </h2>
           <p className="text-neutral-500 text-[10px] sm:text-xs uppercase tracking-widest font-mono">
             [ structured — execution ]
