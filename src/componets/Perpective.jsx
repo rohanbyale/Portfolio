@@ -1,4 +1,6 @@
-import { useTransform, useScroll, motion } from 'framer-motion';
+'use client';
+
+import { useTransform, useScroll, motion, useMotionValue, useMotionTemplate, MotionConfig } from 'framer-motion';
 import { useRef, useEffect } from 'react';
 
 // ─── Trail Configuration ───────────────────────────────────────────────────
@@ -15,19 +17,12 @@ const TRAIL_IMAGES = [
   "https://avatars.githubusercontent.com/u/1923096?s=200&v=4",
   "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQNhoXisDruJMDAq3Ltd-wuaMW2lGxck9wAKw&s",
   "https://pbs.twimg.com/profile_images/1390736294666506242/_D_h6aWq_400x400.png",
-   "https://www.ahmedabdat.com/icons/Framer-Motion.png",
-  "https://raw.githubusercontent.com/nuxt/modules/674149075378ae7d27f3df6d906eff088539a845/icons/nuxt3-lenis.svg",
-  "https://pbs.twimg.com/profile_images/1713633504431394816/h28jJ1qM_400x400.jpg",
-  "https://avatars.githubusercontent.com/u/1923096?s=200&v=4",
-  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQNhoXisDruJMDAq3Ltd-wuaMW2lGxck9wAKw&s",
-  
- 
 ];
 
 const TRAIL_MAX  = 12;
-const MIN_DIST   = 55;
-const CARD_W     = 150;
-const CARD_H     = 160;
+const MIN_DIST   = 50;
+const CARD_W     = 140;
+const CARD_H     = 150;
 const CARD_DECAY = 0.008;
 
 // ─── Canvas Card Class ─────────────────────────────────────────────────────
@@ -37,21 +32,21 @@ class TrailCard {
   constructor(x, y, img, vx, vy) {
     this.id     = ++_uid;
     this.img    = img;
-    this.rotate = (Math.random() - 0.5) * 28;
+    this.rotate = (Math.random() - 0.5) * 24;
     this.tx = x; this.ty = y;
     this.sx = x; this.sy = y;
     this.vsx = 0; this.vsy = 0;
-    this.scale   = 0;
-    this.targetScale = 0.72 + Math.random() * 0.36;
+    this.scale  = 0;
+    this.targetScale = 0.7 + Math.random() * 0.3;
     this.opacity = 0;
     this.life    = 1;
-    this.decay   = CARD_DECAY + Math.random() * 0.006;
-    this.velX = vx * 0.04;
-    this.velY = vy * 0.04 - 0.5;
+    this.decay   = CARD_DECAY + Math.random() * 0.005;
+    this.velX = vx * 0.035;
+    this.velY = vy * 0.035 - 0.4;
   }
 
   update() {
-    const STIFF = 0.18, DAMP = 0.72;
+    const STIFF = 0.2, DAMP = 0.7;
     this.vsx += (this.tx - this.sx) * STIFF;
     this.vsy += (this.ty - this.sy) * STIFF;
     this.vsx *= DAMP;
@@ -61,12 +56,11 @@ class TrailCard {
 
     this.tx  += this.velX;
     this.ty  += this.velY;
-    this.velY += 0.012;
-    this.velX *= 0.97;
+    this.velY += 0.01;
+    this.velX *= 0.96;
 
-    this.scale   += (this.targetScale - this.scale)   * 0.14;
-    this.opacity  = Math.min(1, this.opacity + 0.12);
-
+    this.scale   += (this.targetScale - this.scale) * 0.15;
+    this.opacity  = Math.min(1, this.opacity + 0.15);
     this.life -= this.decay;
   }
 
@@ -80,14 +74,15 @@ class TrailCard {
 
     const img = loadedImages[this.img];
     const w = CARD_W, h = CARD_H;
-    const x = -w / 2, y = -h / 2, r = 14;
+    const x = -w / 2, y = -h / 2, r = 12;
 
     ctx.save();
-    ctx.globalAlpha = this.alpha * (0.32 + freshness * 0.68);
+    ctx.globalAlpha = this.alpha * (0.35 + freshness * 0.65);
     ctx.translate(this.sx, this.sy);
     ctx.rotate((this.rotate * Math.PI) / 180);
     ctx.scale(this.scale, this.scale);
 
+    // Card Rounded Rectangle Path
     ctx.beginPath();
     ctx.moveTo(x + r, y);
     ctx.lineTo(x + w - r, y);
@@ -100,14 +95,14 @@ class TrailCard {
     ctx.quadraticCurveTo(x, y, x + r, y);
     ctx.closePath();
 
-    ctx.fillStyle = "rgba(8,8,8,0.85)";
+    ctx.fillStyle = "#0c0c0c";
     ctx.fill();
 
     ctx.save();
     ctx.clip();
     if (img && img.complete && img.naturalWidth > 0) {
-      const gs  = Math.round((1 - freshness) * 75);
-      const br  = (0.5 + freshness * 0.5).toFixed(2);
+      const gs  = Math.round((1 - freshness) * 70);
+      const br  = (0.55 + freshness * 0.45).toFixed(2);
       ctx.filter = `grayscale(${gs}%) brightness(${br})`;
 
       const iw = img.naturalWidth, ih = img.naturalHeight;
@@ -117,22 +112,22 @@ class TrailCard {
       ctx.filter = "none";
     }
 
-    const vGrad = ctx.createLinearGradient(x, y + h * 0.45, x, y + h);
+    const vGrad = ctx.createLinearGradient(x, y + h * 0.5, x, y + h);
     vGrad.addColorStop(0, "rgba(0,0,0,0)");
-    vGrad.addColorStop(1, "rgba(0,0,0,0.65)");
+    vGrad.addColorStop(1, "rgba(5,5,5,0.85)");
     ctx.fillStyle = vGrad;
-    ctx.fillRect(x, y + h * 0.45, w, h * 0.55);
+    ctx.fillRect(x, y + h * 0.5, w, h * 0.5);
 
     ctx.restore();
 
-    const strokeA = (0.06 + freshness * 0.22).toFixed(3);
+    const strokeA = (0.08 + freshness * 0.24).toFixed(3);
     ctx.strokeStyle = `rgba(255,255,255,${strokeA})`;
     ctx.lineWidth   = 1 / this.scale;
     ctx.stroke();
 
-    if (freshness > 0.65) {
-      const glow = ctx.createRadialGradient(0, -h * 0.1, 0, 0, 0, w * 0.7);
-      glow.addColorStop(0, `rgba(250,204,21,${(freshness * 0.08).toFixed(3)})`);
+    if (freshness > 0.6) {
+      const glow = ctx.createRadialGradient(0, -h * 0.1, 0, 0, 0, w * 0.75);
+      glow.addColorStop(0, `rgba(250,204,21,${(freshness * 0.09).toFixed(3)})`);
       glow.addColorStop(1, "rgba(250,204,21,0)");
       ctx.fillStyle = glow;
       ctx.fillRect(x, y, w, h);
@@ -141,6 +136,30 @@ class TrailCard {
     ctx.restore();
   }
 }
+
+// ─── Headline letters: rise in, then jump on hover ─────────────────────────
+const Letters = ({ text, delay }) => {
+  let n = 0;
+  return text.split(" ").map((word) => (
+    <span key={word} className="flex overflow-hidden pt-[0.16em] -mt-[0.16em] pb-[0.06em]">
+      {[...word].map((char, i) => (
+        <motion.span
+          key={i}
+          custom={delay + n++ * 0.025}
+          variants={{
+            hidden: { y: "120%", rotate: 10 },
+            show: (d) => ({ y: "0%", rotate: 0, transition: { duration: 0.9, delay: d, ease: [0.16, 1, 0.3, 1] } }),
+          }}
+          className="inline-block"
+        >
+          <motion.span className="inline-block" whileHover={{ y: "-0.12em", skewX: -10 }} transition={{ type: "spring", stiffness: 400, damping: 10 }}>
+            {char}
+          </motion.span>
+        </motion.span>
+      ))}
+    </span>
+  ));
+};
 
 // ─── PerspectiveSection ───────────────────────────────────────────────────
 export default function PerspectiveSection() {
@@ -152,9 +171,19 @@ export default function PerspectiveSection() {
     offset: ["start end", "end start"]
   });
 
-  const rotateX = useTransform(scrollYProgress, [0, 0.5], [45, 0]);
-  const scale   = useTransform(scrollYProgress, [0, 0.5], [0.8, 1]);
-  const opacity = useTransform(scrollYProgress, [0, 0.3], [0, 1]);
+  // The two lines slide against each other while you scroll
+  const left  = useTransform(scrollYProgress, [0, 0.5, 1], ["8%", "0%", "-8%"]);
+  const right = useTransform(scrollYProgress, [0, 0.5, 1], ["-8%", "0%", "8%"]);
+
+  // A grid that lights up only around the cursor
+  const mx = useMotionValue(-500);
+  const my = useMotionValue(-500);
+  const spotlight = useMotionTemplate`radial-gradient(320px at ${mx}px ${my}px, black, transparent)`;
+  const light = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    mx.set(e.clientX - rect.left);
+    my.set(e.clientY - rect.top);
+  };
 
   // ── Canvas trail effect ──
   useEffect(() => {
@@ -232,49 +261,71 @@ export default function PerspectiveSection() {
     };
   }, []);
 
+  const line = "flex justify-center gap-x-[0.22em] whitespace-nowrap";
+
   return (
-    <section
-      ref={container}
-      className="relative z-10 bg-[#050505] rounded-t-3xl min-h-screen relative h-[80vh] flex items-center justify-center [perspective:1500px] overflow-hidden"
-    >
-      {/* ── Canvas trail layer ── */}
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          inset: 0,
-          zIndex: 5,
-          pointerEvents: "none",
-          width: "100%",
-          height: "100%",
-        }}
-      />
-
-      <motion.div
-        style={{ rotateX, scale, opacity }}
-        className="max-w-5xl px-6 text-center z-10"
+    <MotionConfig reducedMotion="user">
+      <section
+        ref={container}
+        onPointerMove={light}
+        className="bg-[#050505] relative isolate min-h-[100svh] flex flex-col items-center justify-center overflow-hidden selection:bg-yellow-400 selection:text-black"
       >
-        <h2 className="text-[10px] font-black tracking-[0.8em] text-[#FFEF4D] uppercase mb-8">
-          The Philosophy
-        </h2>
-        <p className="text-5xl md:text-8xl font-black text-white tracking-tighter leading-[0.85] uppercase">
-          Static code is dead. <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-yellow-400">
-            Motion is the new
-          </span> <br />
-          Standard.
-        </p>
+        {/* ── Canvas trail layer ── */}
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          style={{ position: "absolute", inset: 0, zIndex: 5, pointerEvents: "none", width: "100%", height: "100%" }}
+        />
 
-        <div className="mt-16 flex justify-center gap-10 md:gap-20 opacity-30">
-          {['Innovation', 'Precision', 'Elegance'].map((text) => (
-            <span key={text} className="text-[10px] font-black uppercase tracking-[0.3em]">{text}</span>
-          ))}
+        {/* Cursor-lit grid */}
+        <motion.div
+          aria-hidden="true"
+          style={{ maskImage: spotlight, WebkitMaskImage: spotlight }}
+          className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgba(250,204,21,0.25)_1px,transparent_1px),linear-gradient(to_bottom,rgba(250,204,21,0.25)_1px,transparent_1px)] bg-[size:50px_50px]"
+        />
+
+        <motion.h2
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.3 }}
+          className="relative z-10 w-full font-black uppercase leading-[0.9] tracking-tighter">
+          <span className="sr-only">Static code is dead. Motion is the new standard.</span>
+          <motion.span aria-hidden="true" style={{ x: left }} className={`${line} text-[8vw] text-neutral-500`}>
+            <span className={`relative ${line}`}>
+              <Letters text="Static code is dead." delay={0} />
+              <motion.span
+                variants={{ hidden: { scaleX: 0 }, show: { scaleX: 1 } }}
+                transition={{ duration: 0.8, delay: 1.1, ease: [0.76, 0, 0.24, 1] }}
+                className="absolute inset-x-0 top-[52%] h-[0.09em] origin-left bg-yellow-400"
+              />
+            </span>
+          </motion.span>
+          <motion.span aria-hidden="true" style={{ x: right }} className="mt-[2vw] block text-center text-white">
+            <span className={`${line} text-[19vw]`}>
+              <Letters text="Motion" delay={0.5} />
+            </span>
+            <span className={`${line} text-[6.6vw] text-yellow-400`}>
+              <Letters text="is the new standard." delay={0.8} />
+            </span>
+          </motion.span>
+        </motion.h2>
+
+        {/* Running band */}
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 overflow-hidden border-t border-white/10 py-4">
+          <motion.div animate={{ x: ["0%", "-50%"] }} transition={{ duration: 18, ease: "linear", repeat: Infinity }} className="flex w-max">
+            {Array.from({ length: 8 }, (_, i) => (
+              <span key={i} className="flex text-sm font-bold uppercase text-neutral-400">
+                {["Innovation", "Precision", "Elegance"].map((word) => (
+                  <span key={word} className="flex items-center gap-8 pr-8">
+                    {word}
+                    <span className="h-2 w-2 rotate-45 bg-yellow-400" />
+                  </span>
+                ))}
+              </span>
+            ))}
+          </motion.div>
         </div>
-      </motion.div>
-
-      {/* Background Grid Decoration */}
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:60px_60px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)]" />
-    </section>
+      </section>
+    </MotionConfig>
   );
 }
