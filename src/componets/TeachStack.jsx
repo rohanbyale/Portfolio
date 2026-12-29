@@ -171,7 +171,7 @@ const TechStack = () => {
           >
             Technologies I use
             <br />
-            <span className="italic font-light text-gray-500">
+            <span className="italic font-light font-[petit]  text-[#FDC700]">
               to build digital products
             </span>
           </motion.h2>
