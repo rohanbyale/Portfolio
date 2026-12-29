@@ -1,199 +1,146 @@
-import React, { useRef, useEffect, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { FiCommand, FiLayers, FiCpu, FiTrendingUp } from 'react-icons/fi';
+'use client';
+import React, { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 
-const ProcessSection = () => {
-  const containerRef = useRef(null);
-  const [isDesktop, setIsDesktop] = useState(false);
+const CHAPTERS = [
+  {
+    title: 'Where aesthetics meet performance',
+    tag: 'Our philosophy',
+    desc: 'We believe that great design is invisible. It’s a seamless bridge between the user’s intent and the technology’s power.',
+    theme: 'bg-[#050505] text-white',
+  },
+  {
+    title: 'Discovery',
+    tag: 'Research',
+    desc: "Deep diving into business logic and user personas to define the project's core purpose.",
+    theme: 'bg-yellow-400 text-black',
+  },
+  {
+    title: 'UI Architecture',
+    tag: 'Design',
+    desc: 'Creating scalable design systems that maintain visual harmony across all digital touchpoints.',
+    theme: 'bg-[#f1f0ea] text-black',
+  },
+  {
+    title: 'Engineering',
+    tag: 'Code',
+    desc: 'Writing clean, performant code with modern stacks like React, Next.js, and Framer Motion.',
+    theme: 'bg-[#141414] text-yellow-400',
+  },
+  {
+    title: 'Optimization',
+    tag: 'Launch',
+    desc: 'Refining interactions and SEO performance to ensure the product thrives in the wild.',
+    theme: 'bg-yellow-400 text-black',
+  },
+];
 
-  // Handle window resizing safely for SSR/NextJS context compatibility
-  useEffect(() => {
-    const handleResize = () => {
-      setIsDesktop(window.innerWidth >= 1024);
-    };
-    
-    handleResize(); // Initial check
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-  
-  // Track the scroll progress of the entire section
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"]
-  });
+// When chapter i slides in, as a share of the whole scroll
+const startOf = (i) => (i === 0 ? 0 : 0.06 + (i - 1) * 0.23);
+const WIPE = 0.16;
 
-  const pillars = [
-    {
-      icon: <FiCommand size={20} />,
-      title: "Discovery",
-      desc: "Deep diving into business logic and user personas to define the project's core purpose.",
-      num: "01",
-      tag: "Research"
-    },
-    {
-      icon: <FiLayers size={20} />,
-      title: "UI Architecture",
-      desc: "Creating scalable design systems that maintain visual harmony across all digital touchpoints.",
-      num: "02",
-      tag: "Design"
-    },
-    {
-      icon: <FiCpu size={20} />,
-      title: "Engineering",
-      desc: "Writing clean, performant code with modern stacks like React, Next.js, and Framer Motion.",
-      num: "03",
-      tag: "Code"
-    },
-    {
-      icon: <FiTrendingUp size={20} />,
-      title: "Optimization",
-      desc: "Refining interactions and SEO performance to ensure the product thrives in the wild.",
-      num: "04",
-      tag: "Launch"
-    }
-  ];
+function Letter({ char, p, from }) {
+  const y = useTransform(p, [from, from + 0.05], ['115%', '0%']);
+  const rotate = useTransform(p, [from, from + 0.05], [12, 0]);
+  return (
+    <motion.span style={{ y, rotate }} className="inline-block">
+      {char}
+    </motion.span>
+  );
+}
+
+function Chapter({ chapter, index, p }) {
+  const { title, tag, desc, theme } = chapter;
+  const start = startOf(index);
+  const intro = index === 0;
+  const next = index < CHAPTERS.length - 1 ? startOf(index + 1) : 2;
+
+  // A slanted blade of colour sweeps up from the bottom
+  const clipPath = useTransform(
+    p,
+    [start, start + WIPE],
+    intro
+      ? ['polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)']
+      : ['polygon(0% 100%, 100% 125%, 100% 125%, 0% 125%)', 'polygon(0% -25%, 100% 0%, 100% 125%, 0% 125%)']
+  );
+  // The outgoing chapter sinks back
+  const scale = useTransform(p, [next, next + WIPE], [1, 0.82]);
+  const lift = useTransform(p, [next, next + WIPE], ['0%', '-12%']);
+  // The text block travels up into place
+  const y = useTransform(p, [start, start + WIPE], [intro ? 0 : 120, 0]);
+  const spin = useTransform(p, [0, 1], [0, 720]);
+
+  let count = 0;
 
   return (
-    <section 
-      ref={containerRef} 
-      className={`bg-[#050505] text-white relative px-4 sm:px-8 md:px-12 lg:px-16 xl:px-24 ${
-        isDesktop ? "h-[500vh]" : "h-auto py-24 md:py-36"
-      }`}
-    >
-      
-      {/* Sticky container wrapper - Changed justify-center to justify-start and added pt-20 to fix top clipping */}
-      <div className={`${
-        isDesktop ? "sticky top-0 h-screen flex flex-col justify-start overflow-hidden pt-20 pb-12" : "relative w-full max-w-7xl mx-auto"
-      }`}>
-        
-        {/* --- SECTION HEADER --- */}
-        {/* Adjusted bottom margin slightly to give components optimal spacing inside 100vh */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 lg:mb-12 gap-6 w-full max-w-7xl mx-auto">
-          <div className="max-w-2xl">
-            <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-yellow-500 mb-4 flex items-center gap-3">
-            
-              <span className="rounded-md px-3 py-1 border-2 border-yellow inline-block bg-neutral-900/50">Our Philosophy</span>
-            </h2>
-            <h3 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tighter leading-[1.1] md:leading-none">
-              Where <span className="italic font-light text-gray-500">Aesthetics</span> <br className="hidden sm:inline" /> 
-              Meet Performance.
-            </h3>
+    <motion.div style={{ clipPath }} className={`absolute inset-0 ${theme}`}>
+      <motion.div
+        style={{ scale, y: lift }}
+        className="flex h-full flex-col justify-between px-6 py-16 sm:px-12 lg:px-24"
+      >
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium">{tag}</span>
+          {/* Rotating mark, geared to the scroll */}
+          <motion.svg style={{ rotate: spin }} viewBox="0 0 100 100" className="h-16 w-16 sm:h-24 sm:w-24">
+            {[0, 45, 90, 135].map((a) => (
+              <line key={a} x1="50" y1="4" x2="50" y2="96" transform={`rotate(${a} 50 50)`} stroke="currentColor" strokeWidth="5" />
+            ))}
+          </motion.svg>
+        </div>
+
+        <motion.div style={{ y }}>
+          <h3
+            className={`flex flex-wrap gap-x-[0.25em] font-black uppercase leading-[0.9] tracking-tighter ${
+              intro ? 'text-[clamp(2.75rem,9vw,8.5rem)]' : 'text-[clamp(2.75rem,11vw,11rem)]'
+            }`}
+          >
+            {title.split(' ').map((word, w) => (
+              <span key={w} className="flex overflow-hidden pb-[0.06em]">
+                {[...word].map((char, c) => {
+                  const order = count++;
+                  return intro ? (
+                    <span key={c}>{char}</span>
+                  ) : (
+                    <Letter key={c} char={char} p={p} from={start + 0.05 + order * 0.006} />
+                  );
+                })}
+              </span>
+            ))}
+          </h3>
+          <p className="mt-8 max-w-md text-base font-medium leading-relaxed sm:text-xl">{desc}</p>
+        </motion.div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+export default function ProcessSection() {
+  const ref = useRef(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const p = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.4 });
+
+  if (reduce) {
+    return (
+      <section>
+        {CHAPTERS.map((c) => (
+          <div key={c.tag} className={`px-6 py-20 lg:px-24 ${c.theme}`}>
+            <p className="mb-4 text-sm">{c.tag}</p>
+            <h3 className="text-4xl font-black uppercase">{c.title}</h3>
+            <p className="mt-4 max-w-md">{c.desc}</p>
           </div>
-          <p className="text-neutral-400 text-sm sm:text-base max-w-xs leading-relaxed font-normal md:mb-1">
-            We believe that great design is invisible. It’s a seamless bridge between the user’s intent and the technology’s power.
-          </p>
-        </div>
+        ))}
+      </section>
+    );
+  }
 
-        {/* --- RESPONSIVE CARD CONTAINER --- */}
-        <div className={`w-full max-w-7xl mx-auto ${
-          isDesktop 
-            ? "relative min-h-[380px] flex items-center justify-center" 
-            : "flex flex-col gap-6 items-center"
-        }`}>
-          {pillars.map((item, index) => {
-            
-            // --- ANIMATION TIMINGS (Untouched logic as requested) ---
-            const entryStart = 0.02 + index * 0.10; 
-            const entryEnd = entryStart + 0.10;
-            const splitStart = 0.45;
-            const splitEnd = 0.65;
-
-            const targetYOffset = 0; 
-            const y = useTransform(
-              scrollYProgress,
-              [0, entryStart, entryEnd, splitStart, splitEnd],
-              [400, 250, targetYOffset, targetYOffset, 0],
-              { clamp: true }
-            );
-
-            const centerPositions = [-150, -50, 50, 150]; 
-            const initialX = `${centerPositions[index]}%`;
-
-            const x = useTransform(
-              scrollYProgress,
-              [0, splitStart, splitEnd],
-              [initialX, initialX, "0%"],
-              { clamp: true }
-            );
-
-            const scale = useTransform(
-              scrollYProgress,
-              [0, entryStart, entryEnd],
-              [0.85, 0.93, 1],
-              { clamp: true }
-            );
-
-            const opacity = useTransform(
-              scrollYProgress,
-              [0, entryStart, entryEnd],
-              [0, 0.3, 1],
-              { clamp: true }
-            );
-
-            const mobileTopOffset = `${12 + index * 4}vh`;
-
-            return (
-              <motion.div
-                key={index}
-                initial={!isDesktop ? { opacity: 0, y: 30 } : false}
-                whileInView={!isDesktop ? { opacity: 1, y: 0 } : false}
-                transition={{ duration: 0.5, ease: 'easeOut' }}
-                viewport={{ once: true, margin: '-40px' }}
-                style={isDesktop ? { x, y, scale, opacity, zIndex: 40 - index } : { top: mobileTopOffset }}
-                className={`w-full ${
-                  isDesktop 
-                    ? "absolute left-0 right-0 mx-auto max-w-[24%] xl:max-w-[280px] 2xl:max-w-[310px]" 
-                    : "sticky top-0 max-w-2xl"
-                }`}
-              >
-                {/* --- PREMIUM SQUARE CARD --- */}
-                <div className="relative p-6 xl:p-8 bg-[#0A0A0A] border border-white/10 rounded-sm aspect-[4/5] lg:h-[360px] xl:h-[380px] flex flex-col justify-between group transition-all duration-500 hover:border-white/20 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.7)] overflow-hidden">
-                  
-                  {/* Subtle Top Linear Accent Line on Hover */}
-                  <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-yellow-400 via-yellow-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20" />
-                  
-                  {/* Monolithic Giant Background Number Layout */}
-                  <div className="absolute -bottom-6 -left-4 text-[11rem] font-black tracking-tighter text-neutral-900/40 select-none pointer-events-none group-hover:text-yellow-400/[0.04] transition-colors duration-500 font-sans z-0">
-                    {item.num}
-                  </div>
-
-                  {/* Top Row: Icon and Tag Line */}
-                  <div className="relative z-10 flex justify-between items-start">
-                    <div className="p-3 bg-neutral-900 border border-white/10 text-neutral-400 group-hover:text-yellow-400 group-hover:border-yellow-500/30 transition-all duration-500 rounded-none">
-                      {item.icon}
-                    </div>
-                    <div className="flex flex-col items-end font-mono text-[9px] tracking-widest text-neutral-500">
-                      <span className="text-neutral-600 font-bold group-hover:text-yellow-400/70 transition-colors duration-500"> PHASE</span>
-                      <span className="uppercase mt-0.5 text-neutral-400">{item.tag}</span>
-                    </div>
-                  </div>
-
-                  {/* Bottom Content Frame */}
-                  <div className="relative z-10 mt-auto">
-                    <h4 className="text-lg font-medium text-white mb-3 tracking-tight group-hover:text-yellow-400 transition-colors duration-500">
-                      {item.title}
-                    </h4>
-                    
-                    {/* Minimal decorative accent bar */}
-                    <div className="w-6 h-[1px] bg-neutral-700 mb-3 group-hover:w-12 group-hover:bg-yellow-400 transition-all duration-500" />
-                    
-                    <p className="text-neutral-400 text-xs leading-relaxed font-normal group-hover:text-neutral-300 transition-colors duration-500">
-                      {item.desc}
-                    </p>
-                  </div>
-
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-
-  
+  return (
+    <section ref={ref} className="relative h-[550vh] bg-[#050505]">
+      <div className="sticky top-0 h-[100dvh] overflow-hidden">
+        {CHAPTERS.map((chapter, i) => (
+          <Chapter key={chapter.tag} chapter={chapter} index={i} p={p} />
+        ))}
       </div>
     </section>
   );
-};
-
-export default ProcessSection;
+}
