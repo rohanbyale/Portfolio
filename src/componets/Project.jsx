@@ -246,9 +246,7 @@ const ProjectsSection = () => {
 
   return (
     <section className="bg-[#050505] py-32 px-6 lg:px-24 relative overflow-hidden font-sans">
-      {/* Background Lighting */}
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-yellow-400/5 blur-[150px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-blue-500/5 blur-[120px] rounded-full pointer-events-none" />
+ 
 
       {/* Global Cursor Marquee */}
       <CursorMarquee
@@ -265,9 +263,9 @@ const ProjectsSection = () => {
               {/* <span className="w-16 h-[1px] bg-yellow-400" /> */}
               <span className="text-xs font-black uppercase tracking-[0.6em] border p-2 rounded-md  text-yellow-400">Selected Archive</span>
             </div>
-            <h2 className="text-6xl md:text-8xl font-bold tracking-tighter text-white leading-[0.9]">
+      <h2 className="text-6xl md:text-6xl  tracking-tighter text-white leading-[0.9]">
               Featured <br />
-              <span className="text-gray-500 italic font-light">Creations.</span>
+              <span className="text-[#FDC700] italic font-[petit]  font-light">Creations.</span>
             </h2>
           </div>
           <div className="text-right hidden md:block">
