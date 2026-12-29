@@ -71,7 +71,7 @@ const Services = () => {
               className="text-5xl md:text-7xl font-black tracking-tighter leading-none uppercase"
             >
               Digital <br/>
-              <span className="text-gray-700 italic font-light lowercase">excellence.</span>
+              <span className=" italic font-[petit] font-light text-[#FDC700] lowercase ">excellence.</span>
             </motion.h2>
           </div>
         </div>
