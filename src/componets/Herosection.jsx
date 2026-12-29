@@ -265,7 +265,7 @@ export default function IronRiderHero() {
     "text-[clamp(54px,9.6vw,168px)] leading-none tracking-[-0.035em] uppercase pr-[0.3em]";
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#000] font-['Inter_Tight',system-ui,-apple-system,'Segoe_UI',sans-serif] text-[#121417] antialiased">
+    <div className="min-h-screen overflow-x-hidden bg-[#000] text-[#121417] antialiased">
       {/* Keyframes for the marquee rows (Tailwind has no built-in for these) */}
       <style>{`
         @keyframes slideL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
