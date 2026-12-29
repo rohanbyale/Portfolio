@@ -77,7 +77,7 @@ export default function Education() {
           
           <h2 className="text-6xl md:text-7xl font-bold tracking-tighter uppercase leading-[0.8]">
             Academic <br /> 
-            <span className="text-neutral-800 italic font-light">History</span>
+            <span className="font-[petit]  text-[#FDC700] italic font-light">History</span>
           </h2>
           
           <p className="mt-8 text-neutral-500 text-sm font-mono uppercase tracking-[0.2em] max-w-[240px] leading-relaxed">
