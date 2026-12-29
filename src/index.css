@@ -2,7 +2,10 @@
 
 
   
- 
+ @font-face {
+    font-family: 'petit';
+    src: url('/PetitFormalScript-Regular.ttf');
+}
   html.lenis {
   height: auto;
 }
